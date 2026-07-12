@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Şafak Hesaplama | Teknobird</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #24262c;
+    --panel: #2c2f37;
+    --panel-2: #33363f;
+    --field: #3a3d47;
+    --line: #4a4d58;
+    --red: #e63946;
+    --red-dim: #a83540;
+    --khaki: #a3a986;
+    --khaki-dim: #6b7156;
+    --white: #f5f6f8;
+    --gray: #b4b9c2;
+    --gray-dim: #82868f;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0;
+    background:transparent;
+    font-family:'Sora', sans-serif;
+    color: var(--white);
+    -webkit-font-smoothing:antialiased;
+  }
+  .widget{
+    width:100%;
+    max-width: 720px;
+    margin:0 auto;
+    position:relative;
+    background: var(--bg);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding: 26px 26px 24px;
+    overflow:hidden;
+  }
+  /* subtle camo-inspired backdrop, low opacity */
+  .widget::before{
+    content:"";
+    position:absolute; inset:0;
+    opacity:0.05;
+    pointer-events:none;
+    background-image:
+      radial-gradient(ellipse 120px 80px at 10% 15%, var(--khaki) 40%, transparent 60%),
+      radial-gradient(ellipse 160px 100px at 85% 10%, var(--khaki-dim) 40%, transparent 65%),
+      radial-gradient(ellipse 140px 90px at 70% 90%, var(--khaki) 35%, transparent 60%),
+      radial-gradient(ellipse 110px 70px at 20% 85%, var(--khaki-dim) 40%, transparent 60%);
+  }
+  .widget::after{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background: linear-gradient(90deg, var(--red-dim), var(--red) 35%, var(--red) 65%, var(--red-dim));
+  }
+  .inner{ position:relative; z-index:1; }
+
+  .eyebrow{
+    display:flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; letter-spacing:0.14em; text-transform:uppercase;
+    color: var(--khaki);
+    margin-bottom:6px;
+  }
+  .eyebrow .badge{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:16px; height:16px; border-radius:3px;
+    background: var(--khaki-dim);
+    font-size:10px;
+  }
+  h1{
+    font-size: clamp(19px, 2.6vw, 25px);
+    font-weight:800;
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+  }
+  h1 span{ color: var(--red); }
+  .sub{
+    color: var(--gray);
+    font-size:13px;
+    margin:0 0 20px;
+    line-height:1.5;
+  }
+
+  form{ display:block; }
+  .grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .field{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .field.full{ grid-column: 1 / -1; }
+  .field label{
+    font-size:12.5px;
+    font-weight:600;
+    color: var(--gray);
+    display:flex; align-items:center; gap:4px;
+  }
+  .field label .req{ color: var(--red); }
+
+  select, input[type="number"]{
+    background: var(--field);
+    border: 1px solid var(--line);
+    color: var(--white);
+    border-radius:8px;
+    padding: 10px 12px;
+    font-family:'Sora', sans-serif;
+    font-size:13.5px;
+    outline:none;
+    width:100%;
+    transition: border-color .15s ease;
+    appearance:none;
+  }
+  select{
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%239aa0ab'/></svg>");
+    background-repeat:no-repeat;
+    background-position: right 12px center;
+    padding-right: 30px;
+  }
+  select:focus, input:focus{ border-color: var(--red); }
+  select.invalid, input.invalid{ border-color: var(--red); box-shadow: 0 0 0 3px rgba(230,57,70,0.15); }
+
+  .date-row{
+    display:grid;
+    grid-template-columns: 1fr 1.4fr 1fr;
+    gap:8px;
+  }
+
+  .check-row{
+    display:flex; align-items:flex-start; gap:10px;
+    background: var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding: 12px 14px;
+    margin-top: 4px;
+  }
+  .check-row input{ margin-top:2px; accent-color: var(--red); width:16px; height:16px; flex-shrink:0; }
+  .check-row span{ font-size:12.5px; color: var(--gray); line-height:1.5; }
+
+  .btn-row{
+    display:flex; gap:10px;
+    margin-top: 18px;
+  }
+  button{
+    font-family:'Sora', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    border-radius:9px;
+    padding: 12px 20px;
+    border:none;
+    cursor:pointer;
+    transition: transform .1s ease, opacity .15s ease;
+  }
+  button:active{ transform: scale(0.98); }
+  #calcBtn{
+    background: var(--red);
+    color:#fff;
+    flex:1;
+  }
+  #calcBtn:hover{ opacity:0.92; }
+  #resetBtn{
+    background: transparent;
+    color: var(--gray);
+    border:1px solid var(--line);
+  }
+  #resetBtn:hover{ color: var(--white); border-color: var(--gray-dim); }
+
+  .error-msg{
+    display:none;
+    background: rgba(230,57,70,0.1);
+    border:1px solid var(--red-dim);
+    color:#ff9aa2;
+    font-size:12.5px;
+    padding:10px 12px;
+    border-radius:8px;
+    margin-top:14px;
+  }
+
+  /* results */
+  .results{
+    display:none;
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+  .results.show{ display:block; }
+
+  .date-cards{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:10px;
+    margin-bottom: 18px;
+  }
+  .date-card{
+    background: var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding: 14px 14px;
+  }
+  .date-card .lab{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color: var(--gray-dim);
+    margin-bottom:6px;
+  }
+  .date-card.safak .lab{ color: var(--red); }
+  .date-card .val{
+    font-size: 16px;
+    font-weight:700;
+    color: var(--white);
+  }
+
+  .flips{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .flip{
+    background: var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding: 14px 4px 10px;
+    text-align:center;
+    position:relative;
+  }
+  .flip::after{
+    content:"";
+    position:absolute; left:8px; right:8px; top:50%;
+    height:1px; background: var(--line);
+  }
+  .flip .num{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size: clamp(22px, 5.5vw, 32px);
+    line-height:1;
+    color: var(--white);
+    font-variant-numeric: tabular-nums;
+    display:block;
+  }
+  .flip.gun .num{ color: var(--red); }
+  .flip .lab{
+    display:block;
+    margin-top:7px;
+    font-size:10px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color: var(--gray-dim);
+  }
+
+  .disclaimer{
+    margin-top:16px;
+    font-size:11.5px;
+    color: var(--gray-dim);
+    line-height:1.6;
+    background: var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding: 10px 12px;
+  }
+
+  .foot{
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:11px;
+    color: var(--gray-dim);
+  }
+  .foot a{ color: var(--red); text-decoration:none; font-weight:600; }
+  .foot a:hover{ text-decoration:underline; }
+
+  @media (max-width: 480px){
+    .widget{ padding: 20px 16px 18px; }
+    .grid{ grid-template-columns: 1fr; }
+    .date-cards{ grid-template-columns: 1fr; }
+    .flips{ grid-template-columns: repeat(4, 1fr); gap:6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="widget">
+<div class="inner">
+
+  <div class="eyebrow"><span class="badge">🎖</span> Askerlik Hesaplama</div>
+  <h1>Şafak <span>Hesaplama</span> Aracı</h1>
+  <p class="sub">Sevk (başlangıç) tarihinizi ve hizmet bilgilerinizi girin, tahmini terhis ve şafak tarihinizi anında öğrenin.</p>
+
+  <form id="safakForm" onsubmit="return false;">
+    <div class="grid">
+
+      <div class="field full">
+        <label>Askerlik Süresi <span class="req">*</span></label>
+        <select id="sure" onchange="toggleFields()">
+          <option value="" selected>Lütfen seçiniz</option>
+          <option value="1">Bedelli Askerlik (1 ay)</option>
+          <option value="6">Kısa Dönem (6 ay)</option>
+          <option value="12">Uzun Dönem (12 ay)</option>
+        </select>
+      </div>
+
+      <div class="field full">
+        <label>Başlangıç (Sevk) Tarihi <span class="req">*</span></label>
+        <div class="date-row">
+          <select id="gun"></select>
+          <select id="ay">
+            <option value="1">Ocak</option><option value="2">Şubat</option><option value="3">Mart</option>
+            <option value="4">Nisan</option><option value="5">Mayıs</option><option value="6">Haziran</option>
+            <option value="7">Temmuz</option><option value="8">Ağustos</option><option value="9">Eylül</option>
+            <option value="10">Ekim</option><option value="11">Kasım</option><option value="12">Aralık</option>
+          </select>
+          <select id="yil"></select>
+        </div>
+      </div>
+
+      <div class="field" id="f_yol">
+        <label>Yol İzni Hakkı <span class="req">*</span></label>
+        <select id="yol">
+          <option value="" selected>Seçiniz</option>
+          <option value="1">1 gün</option>
+          <option value="2">2 gün</option>
+          <option value="3">3 gün</option>
+          <option value="4">4 gün</option>
+        </select>
+      </div>
+
+      <div class="field" id="f_izin">
+        <label>Kullanılan İzin <span class="req">*</span></label>
+        <input type="number" id="izin" min="0" max="90" value="0">
+      </div>
+
+      <div class="field" id="f_erken">
+        <label>Erken Terhis</label>
+        <input type="number" id="erken" min="0" max="30" value="0">
+      </div>
+
+      <div class="field" id="f_ceza">
+        <label>Alınan Ceza</label>
+        <input type="number" id="ceza" min="0" max="90" value="0">
+      </div>
+
+    </div>
+
+    <div class="check-row" id="f_radyoaktif">
+      <input type="checkbox" id="radyoaktif">
+      <span>Radyoaktif ışınla çalıştıysanız, ilave izin sürelerini hesaplamaya dahil etmek için bu kutucuğu işaretleyin.</span>
+    </div>
+
+    <div class="btn-row">
+      <button id="calcBtn" type="button" onclick="hesapla()">Hesapla</button>
+      <button id="resetBtn" type="button" onclick="sifirla()">Sıfırla</button>
+    </div>
+
+    <div class="error-msg" id="errMsg">Lütfen zorunlu (*) alanları eksiksiz doldurun.</div>
+  </form>
+
+  <div class="results" id="results">
+    <div class="date-cards">
+      <div class="date-card">
+        <div class="lab">Terhis Tarihiniz</div>
+        <div class="val" id="terhisVal">—</div>
+      </div>
+      <div class="date-card safak">
+        <div class="lab">Şafak Tarihiniz</div>
+        <div class="val" id="safakVal">—</div>
+      </div>
+    </div>
+
+    <div class="flips">
+      <div class="flip gun"><span class="num" id="cd">--</span><span class="lab">Gün</span></div>
+      <div class="flip"><span class="num" id="ch">--</span><span class="lab">Saat</span></div>
+      <div class="flip"><span class="num" id="cm">--</span><span class="lab">Dakika</span></div>
+      <div class="flip"><span class="num" id="cs">--</span><span class="lab">Saniye</span></div>
+    </div>
+
+    <div class="disclaimer">
+      ⓘ "Şafak" resmi bir askeri terim değildir; askerler arasında kullanılan gayriresmi bir kavramdır ve gerçek izin/terhis uygulamaları birliğe göre değişebilir. Bu araç, girilen verilere dayanan <b>yaklaşık</b> bir tahmin sunar; kesin tarih için birliğinizden bilgi almanız önerilir.
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>© 2026 Şafak Hesaplama</span>
+    <a href="https://teknobird.com" target="_top">teknobird.com</a>
+  </div>
+
+</div>
+</div>
+
+<script>
+  var aylar = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  var timerHandle = null;
+
+  function fillDaySelect(){
+    var g = document.getElementById('gun');
+    for(var i=1;i<=31;i++){
+      var o = document.createElement('option');
+      o.value = i; o.textContent = i;
+      g.appendChild(o);
+    }
+  }
+  function fillYearSelect(){
+    var y = document.getElementById('yil');
+    var now = new Date();
+    var startYear = now.getFullYear() - 1;
+    for(var i=0;i<3;i++){
+      var yr = startYear + i;
+      var o = document.createElement('option');
+      o.value = yr; o.textContent = yr;
+      if(yr === now.getFullYear()) o.selected = true;
+      y.appendChild(o);
+    }
+  }
+  fillDaySelect();
+  fillYearSelect();
+
+  function toggleFields(){
+    var sure = document.getElementById('sure').value;
+    var isBedelli = (sure === '1');
+    ['f_yol','f_izin','f_erken','f_ceza','f_radyoaktif'].forEach(function(id){
+      document.getElementById(id).style.display = isBedelli ? 'none' : 'flex';
+    });
+  }
+  toggleFields();
+
+  function clearInvalid(){
+    document.querySelectorAll('.invalid').forEach(function(el){ el.classList.remove('invalid'); });
+    document.getElementById('errMsg').style.display = 'none';
+  }
+
+  function pad(n){ return n < 10 ? '0'+n : ''+n; }
+
+  function formatTR(date){
+    return date.getDate() + ' ' + aylar[date.getMonth()] + ' ' + date.getFullYear();
+  }
+
+  function hesapla(){
+    clearInvalid();
+
+    var sure = document.getElementById('sure');
+    var gun = document.getElementById('gun');
+    var ay = document.getElementById('ay');
+    var yil = document.getElementById('yil');
+    var yol = document.getElementById('yol');
+    var izin = document.getElementById('izin');
+
+    var isBedelli = sure.value === '1';
+    var missing = [];
+
+    if(!sure.value) missing.push(sure);
+    if(!isBedelli){
+      if(!yol.value) missing.push(yol);
+      if(izin.value === '') missing.push(izin);
+    }
+
+    if(missing.length){
+      missing.forEach(function(el){ el.classList.add('invalid'); });
+      document.getElementById('errMsg').style.display = 'block';
+      return;
+    }
+
+    var sureAy = parseInt(sure.value, 10);
+    var sevkDate = new Date(parseInt(yil.value,10), parseInt(ay.value,10) - 1, parseInt(gun.value,10));
+
+    var terhisDate = new Date(sevkDate.getTime());
+    terhisDate.setMonth(terhisDate.getMonth() + sureAy);
+
+    var safakDate;
+
+    if(isBedelli){
+      safakDate = new Date(terhisDate.getTime());
+    } else {
+      var radyoaktif = document.getElementById('radyoaktif').checked;
+      var yolGun = parseInt(yol.value, 10) || 0;
+      var kullanilanIzin = parseInt(izin.value, 10) || 0;
+      var erkenGun = parseInt(document.getElementById('erken').value, 10) || 0;
+      var cezaGun = parseInt(document.getElementById('ceza').value, 10) || 0;
+
+      // Yaklaşık toplam standart izin hakkı (gayriresmi tahmin)
+      var toplamIzinHakki = (sureAy >= 12) ? 30 : 20;
+      if(radyoaktif) toplamIzinHakki += 15;
+
+      var kalanIzin = Math.max(0, toplamIzinHakki - kullanilanIzin);
+
+      safakDate = new Date(terhisDate.getTime());
+      safakDate.setDate(safakDate.getDate() - kalanIzin - yolGun - erkenGun + cezaGun);
+    }
+
+    document.getElementById('terhisVal').textContent = formatTR(terhisDate);
+    document.getElementById('safakVal').textContent = formatTR(safakDate);
+    document.getElementById('results').classList.add('show');
+
+    if(timerHandle) clearInterval(timerHandle);
+    startCountdown(safakDate);
+
+    document.getElementById('results').scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  function startCountdown(target){
+    var targetTime = new Date(target.getFullYear(), target.getMonth(), target.getDate(), 0, 0, 0).getTime();
+
+    function tick(){
+      var now = Date.now();
+      var diff = targetTime - now;
+
+      if(diff <= 0){
+        document.getElementById('cd').textContent = '00';
+        document.getElementById('ch').textContent = '00';
+        document.getElementById('cm').textContent = '00';
+        document.getElementById('cs').textContent = '00';
+        clearInterval(timerHandle);
+        return;
+      }
+
+      var day = Math.floor(diff / 86400000);
+      var hr  = Math.floor((diff % 86400000) / 3600000);
+      var min = Math.floor((diff % 3600000) / 60000);
+      var sec = Math.floor((diff % 60000) / 1000);
+
+      document.getElementById('cd').textContent = day;
+      document.getElementById('ch').textContent = pad(hr);
+      document.getElementById('cm').textContent = pad(min);
+      document.getElementById('cs').textContent = pad(sec);
+    }
+    tick();
+    timerHandle = setInterval(tick, 1000);
+  }
+
+  function sifirla(){
+    document.getElementById('safakForm').reset();
+    clearInvalid();
+    toggleFields();
+    document.getElementById('results').classList.remove('show');
+    if(timerHandle) clearInterval(timerHandle);
+  }
+</script>
+
+</body>
+</html>
