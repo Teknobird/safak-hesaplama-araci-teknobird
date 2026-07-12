@@ -559,6 +559,15 @@
 
   window.addEventListener('load', reportHeight);
   window.addEventListener('resize', reportHeight);
+
+  // Rocket Loader / gecikmeli script yükleyiciler yüzünden parent'taki
+  // dinleyici geç bağlanabiliyor; ilk saniyelerde tekrar tekrar gönderiyoruz.
+  var reportCount = 0;
+  var reportInterval = setInterval(function(){
+    reportHeight();
+    reportCount++;
+    if(reportCount > 20) clearInterval(reportInterval); // ~10 saniye sonra dur
+  }, 500);
 </script>
 
 </body>
