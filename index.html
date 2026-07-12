@@ -544,7 +544,21 @@
     toggleFields();
     document.getElementById('results').classList.remove('show');
     if(timerHandle) clearInterval(timerHandle);
+    reportHeight();
   }
+
+  // --- Otomatik yükseklik bildirimi (parent sayfaya) ---
+  function reportHeight(){
+    var h = document.body.scrollHeight;
+    window.parent.postMessage({ type: 'safakHesaplamaHeight', height: h }, '*');
+  }
+
+  // İçerik değiştikçe (form aç/kapa, sonuç göster/gizle) yüksekliği bildir
+  var resizeObserver = new ResizeObserver(function(){ reportHeight(); });
+  resizeObserver.observe(document.body);
+
+  window.addEventListener('load', reportHeight);
+  window.addEventListener('resize', reportHeight);
 </script>
 
 </body>
